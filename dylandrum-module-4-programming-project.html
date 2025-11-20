@@ -1,0 +1,280 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CMPS 260: Module 4 Programming Project</title>
+<style>* { font-family: monospace; }</style>
+<script>
+
+// NOTE: You must implement the data structures using the prototype approach.
+//       This is not what the book uses, so you have to convert it.
+//       See also: https://it.pointpark.edu/tutorials/no-prototype-vs-prototype/
+
+// NOTE: Please review the following links regularly:
+//       https://it.pointpark.edu/tutorials/arrays-vs-objects/
+//       https://it.pointpark.edu/tutorials/no-prototype-vs-prototype/
+//       https://it.pointpark.edu/tutorials/implementation-vs-interface/
+
+
+
+//---------//
+// Project //
+//---------//
+console.log("Project");
+
+// 1. Implement the set data structure using the prototype.
+function Set() {
+  this.items = {};
+}
+
+Set.prototype.add = function(value) {
+  if (!this.items.hasOwnProperty(value)) {
+    this.items[value] = value;
+    return true;
+  }
+  return false;
+};
+
+Set.prototype.delete = function(value) {
+  if (this.items.hasOwnProperty(value)) {
+    delete this.items[value];
+    return true;
+  }
+  return false;
+};
+
+Set.prototype.has = function(value) {
+  return this.items.hasOwnProperty(value);
+};
+
+Set.prototype.clear = function() {
+  this.items = {};
+};
+
+Set.prototype.size = function() {
+  return Object.keys(this.items).length;
+};
+
+Set.prototype.values = function() {
+  return Object.keys(this.items);
+};
+
+Set.prototype.union = function(otherSet) {
+  var u = new Set();
+  var vals = this.values();
+  for (var i = 0; i < vals.length; i++) {
+    u.add(vals[i]);
+  }
+  vals = otherSet.values();
+  for (var j = 0; j < vals.length; j++) {
+    u.add(vals[j]);
+  }
+  return u;
+};
+
+Set.prototype.intersection = function(otherSet) {
+  var inter = new Set();
+  var vals = this.values();
+  for (var i = 0; i < vals.length; i++) {
+    if (otherSet.has(vals[i])) {
+      inter.add(vals[i]);
+    }
+  }
+  return inter;
+};
+
+Set.prototype.difference = function(otherSet) {
+  var diff = new Set();
+  var vals = this.values();
+  for (var i = 0; i < vals.length; i++) {
+    if (!otherSet.has(vals[i])) {
+      diff.add(vals[i]);
+    }
+  }
+  return diff;
+};
+
+Set.prototype.subset = function(otherSet) {
+  var vals = this.values();
+  for (var i = 0; i < vals.length; i++) {
+    if (!otherSet.has(vals[i])) {
+      return false;
+    }
+  }
+  return true;
+};
+
+// A professor keeps attendence of classes with the following results:
+// All students: Mary, Joe, Tim, Rosalee, Vincent, Caroline
+// Class 1: Rosalee, Joe, Mary, Tim
+// Class 2: Mary, Tim, Vincent, Rosalee, Caroline
+// Class 3: Caroline, Tim, Vincent, Rosalee, Joe
+
+// 2. Create a set of students for each class.
+var class1 = new Set();
+class1.add("Rosalee");
+class1.add("Joe");
+class1.add("Mary");
+class1.add("Tim");
+
+var class2 = new Set();
+class2.add("Mary");
+class2.add("Tim");
+class2.add("Vincent");
+class2.add("Rosalee");
+class2.add("Caroline");
+
+var class3 = new Set();
+class3.add("Caroline");
+class3.add("Tim");
+class3.add("Vincent");
+class3.add("Rosalee");
+class3.add("Joe");
+
+var allStudents = new Set();
+allStudents.add("Mary");
+allStudents.add("Joe");
+allStudents.add("Tim");
+allStudents.add("Rosalee");
+allStudents.add("Vincent");
+allStudents.add("Caroline");
+
+// 3. Use set operations to get a list of students that attended at least
+//    one class.
+var attendedAtLeastOne = class1.union(class2).union(class3);
+console.log(attendedAtLeastOne.values());
+
+// 4. Use set operations to get a list of students that attended all classes.
+var attendedAll = class1.intersection(class2).intersection(class3);
+console.log(attendedAll.values());
+
+// 5. Show that the results for (2) and (3) are a subset of all students.
+console.log(attendedAtLeastOne.subset(allStudents));
+console.log(attendedAll.subset(allStudents));
+
+// 6. Implement the dictionary data structure using the prototype.
+function Dictionary() {
+  this.items = {};
+}
+
+Dictionary.prototype.set = function(key, value) {
+  this.items[key] = value;
+};
+
+Dictionary.prototype.delete = function(key) {
+  if (this.items.hasOwnProperty(key)) {
+    delete this.items[key];
+    return true;
+  }
+  return false;
+};
+
+Dictionary.prototype.has = function(key) {
+  return this.items.hasOwnProperty(key);
+};
+
+Dictionary.prototype.get = function(key) {
+  return this.has(key) ? this.items[key] : undefined;
+};
+
+Dictionary.prototype.clear = function() {
+  this.items = {};
+};
+
+Dictionary.prototype.size = function() {
+  return Object.keys(this.items).length;
+};
+
+Dictionary.prototype.keys = function() {
+  return Object.keys(this.items);
+};
+
+Dictionary.prototype.values = function() {
+  return Object.values(this.items);
+};
+
+Dictionary.prototype.print = function() {
+  console.log(this.items);
+};
+
+// 7. Complete the method below that adds all key-value pairs from one
+//    dictionary into another. See also the example below.
+
+Dictionary.prototype.merge = function(dict) {
+  var keys = dict.keys();
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    this.set(k, dict.get(k));
+  }
+};
+
+// Test your code by uncommenting these lines:
+var dict1 = new Dictionary();
+dict1.set("key1", "val1");
+dict1.set("key2", "val2");
+dict1.set("key3", "val3");
+var dict2 = new Dictionary();
+dict2.set("key3", "val3b");
+dict2.set("key4", "val4");
+dict1.merge(dict2);
+dict1.print(); // should contain key1-val1, key2-val2, key3-val3b, key4-val4
+
+// 8. Implement the hashtable data structure using the prototype.
+function ValuePair(key, value) {
+  this.key = key;
+  this.value = value;
+}
+
+ValuePair.prototype.toString = function() {
+  return "[" + this.key + " - " + this.value + "]";
+};
+
+
+function HashTable() {
+  this.table = [];
+}
+
+HashTable.prototype.loseloseHashCode = function(key) {
+  var hash = 0;
+  for (var i = 0; i < key.length; i++) {
+    hash += key.charCodeAt(i);
+  }
+  return hash % 37;
+};
+
+HashTable.prototype.put = function(key, value) {
+  var position = this.loseloseHashCode(key);
+  this.table[position] = new ValuePair(key, value);
+};
+
+HashTable.prototype.get = function(key) {
+  var position = this.loseloseHashCode(key);
+  var vp = this.table[position];
+  return vp ? vp.value : undefined;
+};
+
+HashTable.prototype.remove = function(key) {
+  var position = this.loseloseHashCode(key);
+  if (this.table[position] !== undefined) {
+    this.table[position] = undefined;
+    return true;
+  }
+  return false;
+};
+
+HashTable.prototype.print = function() {
+  for (var i = 0; i < this.table.length; i++) {
+    if (this.table[i] !== undefined) {
+      console.log(i + ": " + this.table[i].toString());
+    }
+  }
+};
+
+
+
+</script>
+</head>
+<body>
+  See console!
+</body>
+</html>
